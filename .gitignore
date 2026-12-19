@@ -16,10 +16,14 @@ Thumbs.db
 headshot.jpg
 
 # Original source images — the site serves the optimized .webp/.jpg versions
-# (about.*, shellhacks.*, fiu.*), so these originals are not deployed.
+# (about.*, shellhacks.*, fiu.*, cipherq.*, sharkbyte.*), so these originals
+# are not deployed.
 about_section.jfif
 shellhacks.jfif
 fiu_portada.jpeg
+cipherq.jpeg
+sharkbyte.jpeg
+sharkbyte2.jpeg
 
 # Environment variables / secrets
 .env

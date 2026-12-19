@@ -4,8 +4,9 @@ const topics = [
   {
     name: 'Cybersecurity',
     projects: [
-      ['Zero Trust Policy Analysis', 'zero-trust-policy-analysis', 'Examining inconsistent Zero Trust implementation across U.S. public and private sectors, referencing NIST SP 800-207 with Department of Defense and Google BeyondCorp case studies.', ['Policy research', 'Cyber resilience']],
-      ['Digital Surveillance Ethics', 'digital-surveillance-ethics', 'Research on law enforcement access to digital information, privacy, surveillance, national security, and civil liberties.', ['Ethics', 'Policy research']],
+['Global Transition to Post-Quantum Cryptography', 'post-quantum-cryptography-paper.pdf', 'A research paper on the regulatory and governance challenges of migrating to post-quantum cryptography (PQC), comparing cybersecurity policy across the U.S., EU, and UK and the roles of NIST, NSA, CISA, ENISA, and NCSC.', ['Post-quantum cryptography', 'Policy research', 'Governance'], 'Read paper (PDF)', 'Progress in standards and regulation has not consistently translated into operational readiness.', 'December 2026'],
+      ['Digital Surveillance Ethics', 'digital-surveillance-ethics', 'A research paper on the ethical tension between national security and individual privacy in law enforcement access to digital data, applying utilitarian, rights-based, and relativist ethical frameworks to cases like FBI v. Apple and the USA PATRIOT Act.', ['Ethics', 'Policy research'], 'View repository', 'Digital surveillance must be balanced and accountable so that national security does not come at the expense of individual civil liberties.', 'March 2026'],
+      ['Zero Trust Policy Analysis', 'zero-trust-policy-analysis', 'Examining inconsistent Zero Trust implementation across U.S. public and private sectors, referencing NIST SP 800-207 with Department of Defense and Google BeyondCorp case studies.', ['Policy research', 'Cyber resilience'], 'View repository', 'Zero Trust is a decisive step toward national cyber resilience, but its success depends on clearer guidance, stable funding, and sustained political will, not just technology.', 'December 2025'],
     ],
   },
   {
@@ -39,9 +40,16 @@ const topics = [
   },
 ];
 
-function buildCard([title, repo, description, tags]) {
+function buildCard([title, repo, description, tags, linkLabel, keyFinding, date]) {
   const article = document.createElement('article');
   article.className = 'project';
+
+  if (date) {
+    const d = document.createElement('p');
+    d.className = 'project-date';
+    d.textContent = date;
+    article.append(d);
+  }
 
   const heading = document.createElement('h3');
   heading.textContent = title;
@@ -51,6 +59,17 @@ function buildCard([title, repo, description, tags]) {
     const p = document.createElement('p');
     p.textContent = description;
     article.append(p);
+  }
+
+  if (keyFinding) {
+    const kf = document.createElement('p');
+    kf.className = 'key-finding';
+    const label = document.createElement('strong');
+    label.textContent = 'Key finding: ';
+    const text = document.createElement('em');
+    text.textContent = keyFinding;
+    kf.append(label, text);
+    article.append(kf);
   }
 
   if (tags && tags.length) {
@@ -65,11 +84,14 @@ function buildCard([title, repo, description, tags]) {
   }
 
   const link = document.createElement('a');
-  link.href = repo.startsWith('http') ? repo : 'https://github.com/AdrianRPG/' + repo;
+  // A full URL or a local file (e.g. a .pdf) is used as-is; otherwise the value
+  // is treated as a GitHub repo name under the user's account.
+  const isDirect = repo.startsWith('http') || repo.includes('/') || repo.endsWith('.pdf');
+  link.href = isDirect ? repo : 'https://github.com/AdrianRPG/' + repo;
   link.target = '_blank';
   link.rel = 'noopener';
   link.className = 'text-link';
-  link.textContent = 'View repository';
+  link.textContent = linkLabel || 'View repository';
   article.append(link);
 
   return article;
@@ -122,13 +144,20 @@ if (topicsContainer) {
 
 // ---- Scroll reveal animations ----
 (function () {
-  const sections = document.querySelectorAll('main > section:not(.hero)');
+  const sections = Array.from(document.querySelectorAll('main > section:not(.hero)'));
+  // Grid containers whose direct children should reveal in a staggered sequence.
+  const gridSelectors = '.topic-grid, .hackathon-grid, .education-stack, .skill-grid, .credential-grid, .community-grid';
+  const grids = Array.from(document.querySelectorAll(gridSelectors));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   if (reduce || !('IntersectionObserver' in window)) {
-    sections.forEach((s) => s.classList.add('reveal', 'is-visible'));
-    return;
+    return; // No animation: leave everything visible in its natural layout.
   }
+
+  document.documentElement.classList.add('anim-ready');
   sections.forEach((s) => s.classList.add('reveal'));
+  grids.forEach((g) => g.classList.add('reveal-stagger'));
+
   const io = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
@@ -137,7 +166,9 @@ if (topicsContainer) {
       }
     });
   }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+
   sections.forEach((s) => io.observe(s));
+  grids.forEach((g) => io.observe(g));
 })();
 
 // ---- Active section indicator (scroll spy) ----
@@ -420,3 +451,27 @@ if (document.readyState === "loading") {
 } else {
   loadWeather();
 }
+
+// ---- Header: transparent over hero, solid on scroll ----
+(function () {
+  const header = document.getElementById('site-header');
+  if (!header) return;
+
+  let ticking = false;
+  function update() {
+    if (window.scrollY > 20) {
+      header.classList.add('scrolled');
+    } else {
+      header.classList.remove('scrolled');
+    }
+    ticking = false;
+  }
+  function onScroll() {
+    if (!ticking) {
+      window.requestAnimationFrame(update);
+      ticking = true;
+    }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  update(); // set correct state on load (e.g. if page opens already scrolled)
+})();
