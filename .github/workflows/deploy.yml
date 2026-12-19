@@ -40,8 +40,15 @@ jobs:
             --include "fiu.jpg" \
             --include "shellhacks.webp" \
             --include "shellhacks.jpg" \
+            --include "cipherq.webp" \
+            --include "cipherq.jpg" \
+            --include "sharkbyte.webp" \
+            --include "sharkbyte.jpg" \
+            --include "sharkbyte2.webp" \
+            --include "sharkbyte2.jpg" \
             --include "og-image.png" \
-            --include "adrian-perez-galindo-resume.pdf"
+            --include "adrian-perez-galindo-resume.pdf" \
+            --include "post-quantum-cryptography-paper.pdf"
 
       - name: Invalidate CloudFront cache
         run: |
