@@ -274,6 +274,10 @@ if (topicsContainer) {
     {
       keys: ['language', 'languages', 'spanish', 'english', 'portuguese', 'idioma'],
       answer: 'Languages: Spanish (native), English (fluent), and Portuguese (basic).'
+    },
+    {
+      keys: ['soccer', 'football', 'fitness', 'sport', 'sports', 'athlete', 'gym', 'tiktok', 'futbol', 'fútbol', 'deporte', 'gimnasio'],
+      answer: 'Off the field, Adrian played two seasons of collegiate soccer in the U.S. as a winger and left back, at the University of Rio Grande (RedStorm) and Doane University (Tigers). He also shares his fitness journey and motivational content on <a href="https://www.tiktok.com/@adr.rpg" target="_blank" rel="noopener">TikTok</a>. See the Off the Field section for more.'
     }
   ];
 
@@ -474,4 +478,114 @@ if (document.readyState === "loading") {
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   update(); // set correct state on load (e.g. if page opens already scrolled)
+})();
+
+// ---- Education · course-to-project explorer ----
+(function () {
+  const grid = document.querySelector('#edu-coursework .course-grid');
+  const panel = document.getElementById('course-panel');
+  if (!grid || !panel) return;
+
+  // Static, explicit course -> project mappings (no network calls).
+  const DATA = {
+    'os': {
+      title: 'Operating System Principles', code: 'COP 4610 · Florida International University',
+      projects: [
+        { name: 'Linux Mini Shell', tech: 'C · Linux · Processes · Pipes · I/O Redirection', url: 'https://github.com/AdrianRPG/linux-mini-shell' }
+      ]
+    },
+    'sysprog': {
+      title: 'Systems Programming', code: 'COP 4338 · Florida International University',
+      projects: [
+        { name: 'Linux Mini Shell', tech: 'C · Linux · System Calls · Process Management', url: 'https://github.com/AdrianRPG/linux-mini-shell' }
+      ]
+    },
+    'netcentric': {
+      title: 'Net-Centric Computing', code: 'CNT 4713 · Florida International University',
+      projects: [
+        { name: 'TCP Client-Server Chat', tech: 'Python · TCP/IP · Sockets · Multithreading', url: 'https://github.com/AdrianRPG/tcp-client-server-chat' },
+        { name: 'Wireshark TCP Analysis', tech: 'Wireshark · TCP · Packet Analysis', url: 'https://github.com/AdrianRPG/wireshark-tcp-analysis' }
+      ]
+    },
+    'quantum': {
+      title: 'Fundamentals of Quantum Computing', code: 'COT 4601 · Florida International University',
+      projects: [
+        { name: 'CipherQ Policy Lab', tech: 'Python · Qiskit · Quantum Circuits · Classical Verification', url: 'https://github.com/AdrianRPG/cipherq-policy-lab' },
+        { name: 'Grover\u2019s Algorithm', tech: 'Python · Qiskit · Jupyter Notebook', url: 'https://github.com/AdrianRPG/grovers-algorithm' }
+      ]
+    },
+    'ai': {
+      title: 'Artificial Intelligence', code: 'CAI 4002 · Florida International University',
+      projects: [
+        { name: 'Multi-Agent System', tech: 'Python · Gemini · AI Agents', url: 'https://github.com/AdrianRPG/multi-agent-system' },
+        { name: 'AWS Agentic AI Weather Agent', tech: 'Amazon Bedrock · Claude · Python · Streamlit', url: 'https://github.com/AdrianRPG/aws-agentic-ai-weather-agent' }
+      ]
+    },
+    'cyberpolicy': {
+      title: 'Foundations of Global Cyber Policy', code: 'ISS 3653 · Florida International University',
+      projects: [
+        { name: 'Zero Trust Policy Analysis', tech: 'Zero Trust · Cybersecurity Policy · Risk Management', url: 'https://github.com/AdrianRPG/zero-trust-policy-analysis' }
+      ]
+    },
+    'web-tech': {
+      title: 'Web Technology', code: 'IT 20903 · University of Rio Grande',
+      projects: [
+        { name: 'AWS Portfolio Website', tech: 'HTML · CSS · JavaScript · Amazon S3 · CloudFront', url: 'https://github.com/AdrianRPG/portfolio-website-aws' }
+      ]
+    }
+  };
+
+  const buttons = Array.from(grid.querySelectorAll('.course--link'));
+  let activeKey = null;
+
+  const linkIcon = '<svg class="edu-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/></svg>';
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
+
+  function closePanel(focusBtn) {
+    panel.hidden = true;
+    panel.innerHTML = '';
+    buttons.forEach((b) => b.setAttribute('aria-expanded', 'false'));
+    if (focusBtn && activeKey) {
+      const prev = grid.querySelector('.course--link[data-course="' + activeKey + '"]');
+      if (prev) prev.focus();
+    }
+    activeKey = null;
+  }
+
+  function openPanel(key, btn) {
+    const d = DATA[key];
+    if (!d) return;
+    const projects = d.projects.map((p) =>
+      '<div class="course-proj"><a href="' + p.url + '" target="_blank" rel="noopener noreferrer">' +
+      esc(p.name) + linkIcon + '</a><span class="course-proj-tech">' + esc(p.tech) + '</span></div>'
+    ).join('');
+    panel.innerHTML =
+      '<div class="course-panel-head"><div><p class="course-panel-code">' + esc(d.code) + '</p>' +
+      '<h5>' + esc(d.title) + '</h5></div>' +
+      '<button type="button" class="course-panel-close" aria-label="Close related projects">&times;</button></div>' +
+      '<p class="course-panel-label">Related Projects</p>' + projects;
+    panel.hidden = false;
+    buttons.forEach((b) => b.setAttribute('aria-expanded', b === btn ? 'true' : 'false'));
+    activeKey = key;
+    // Place the panel right after the category that contains the active button.
+    const cat = btn.closest('.course-cat');
+    if (cat && cat.parentNode === grid) {
+      grid.insertAdjacentElement('beforeend', panel);
+    }
+    panel.querySelector('.course-panel-close').addEventListener('click', () => closePanel(true));
+  }
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.getAttribute('data-course');
+      if (activeKey === key) { closePanel(true); } else { openPanel(key, btn); }
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !panel.hidden) closePanel(true);
+  });
 })();
